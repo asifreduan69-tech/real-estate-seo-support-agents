@@ -1,0 +1,4 @@
+listing_code,title,deal_type,area,property_type,bedrooms,size_sqft,price,currency,availability_status,description,legal_notes
+PROP-001,3-Bed Lakeview Apartment in Gulshan-2,sale,Gulshan,apartment,3,2450,38000000,BDT,available,"South-facing 3-bedroom apartment with 2 parking spots, backup generator, and 24/7 security near Gulshan Lake.",RAJUK approved plan on file
+PROP-002,2-Bed Furnished Apartment in Banani,rent,Banani,apartment,2,1450,75000,BDT,available,"Fully furnished 2-bedroom apartment on Road 11 Banani with balcony and lift. Immediate move-in.",
+PROP-003,4-Bed Family Condo in Dhanmondi,sale,Dhanmondi,condo,4,2800,32500000,BDT,available,"Spacious 4-bedroom condo overlooking Dhanmondi Lake with rooftop garden and community hall.",Freehold deed verified by seller

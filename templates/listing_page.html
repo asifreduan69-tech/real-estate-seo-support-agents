@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ seo.seo_title or prop.title }}</title>
+  <meta name="description" content="{{ seo.meta_description or prop.description }}" />
+  {% if is_preview %}<meta name="robots" content="noindex, nofollow" />{% endif %}
+  <script type="application/ld+json">{{ json_ld_str | safe }}</script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#f8fafc; color:#0f172a; line-height:1.6; }
+    .preview-bar { background:#f59e0b; color:#451a03; text-align:center; padding:8px; font-weight:700; font-size:13px; }
+    header { background:#0f172a; color:#f8fafc; padding:18px 24px; }
+    main { max-width:960px; margin:24px auto; padding:0 16px; display:grid; grid-template-columns:1.4fr 1fr; gap:20px; }
+    @media (max-width:780px){ main{ grid-template-columns:1fr; } }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; margin-bottom:16px; }
+    .price { font-size:24px; font-weight:800; color:#0284c7; }
+    .meta { display:flex; gap:12px; flex-wrap:wrap; margin:10px 0; color:#475569; font-size:14px; }
+    .chat-box { height:240px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; padding:10px; background:#f8fafc; margin-bottom:10px; }
+    .msg { margin-bottom:8px; padding:8px 10px; border-radius:8px; font-size:14px; }
+    .bot { background:#e0f2fe; }
+    .visitor { background:#0284c7; color:#fff; text-align:right; }
+    input, button { width:100%; padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:8px; font-family:inherit; }
+    button { background:#0284c7; color:#fff; border:none; font-weight:600; cursor:pointer; }
+  </style>
+</head>
+<body>
+  {% if is_preview %}
+    <div class="preview-bar">PREVIEW ONLY — Waiting for human approval before publishing live</div>
+  {% endif %}
+  <header>
+    <strong>{{ agency_name }}</strong> · {{ prop.listing_code }}
+  </header>
+  <main>
+    <article>
+      <div class="card">
+        <h1 style="margin-top:0;">{{ prop.title }}</h1>
+        <div class="price">{{ prop.currency }} {{ "{:,.0f}".format(prop.price) }} ({{ prop.deal_type }})</div>
+        <div class="meta">
+          <span>Area: <strong>{{ prop.area }}</strong></span>
+          <span>Type: <strong>{{ prop.property_type }}</strong></span>
+          <span>Bedrooms: <strong>{{ prop.bedrooms }}</strong></span>
+          <span>Size: <strong>{{ "{:,}".format(prop.size_sqft) }} sq ft</strong></span>
+          <span>Status: <strong>{{ prop.availability_status }}</strong></span>
+        </div>
+        <p>{{ seo.listing_copy or prop.description }}</p>
+      </div>
+
+      {% if seo.faqs %}
+      <div class="card">
+        <h2 style="margin-top:0;">Frequently Asked Questions</h2>
+        {% for f in seo.faqs %}
+          <details style="margin-bottom:8px;">
+            <summary><strong>{{ f.question }}</strong></summary>
+            <p style="margin:6px 0 0;">{{ f.answer }}</p>
+          </details>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+
+    <aside>
+      <div class="card">
+        <h3 style="margin-top:0;">Ask About This Property</h3>
+        <div class="chat-box" id="chatBox">
+          <div class="msg bot">Hi! Ask me about price, size, availability, or share your budget and timeline to book a viewing.</div>
+        </div>
+        <form id="chatForm">
+          <input id="chatInput" placeholder="Ask a question or share budget/timeline..." required />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+  <script>
+    let leadId = null;
+    const box = document.getElementById("chatBox");
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("chatInput");
+      const msg = inp.value.trim();
+      if (!msg) return;
+      box.innerHTML += '<div class="msg visitor">' + msg.replace(/</g, "&lt;") + '</div>';
+      inp.value = "";
+      const res = await fetch("/api/chat/{{ prop.slug }}", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg, lead_id: leadId})
+      });
+      const data = await res.json();
+      leadId = data.lead_id;
+      box.innerHTML += '<div class="msg bot">' + data.reply.replace(/</g, "&lt;") + '</div>';
+      box.scrollTop = box.scrollHeight;
+    });
+  </script>
+</body>
+</html>

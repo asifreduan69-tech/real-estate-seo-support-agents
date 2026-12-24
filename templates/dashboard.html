@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real Estate 4-Agent Operations Dashboard</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#0f172a; color:#f8fafc; }
+    header { padding:16px 24px; border-bottom:1px solid #334155; display:flex; justify-content:space-between; }
+    .wrap { max-width:1120px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns:340px 1fr; gap:20px; }
+    @media (max-width:860px){ .wrap{ grid-template-columns:1fr; } }
+    .card { background:#1e293b; border:1px solid #334155; border-radius:12px; padding:16px; margin-bottom:16px; }
+    input, select, textarea { width:100%; padding:8px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#f8fafc; margin:4px 0 10px; box-sizing:border-box; }
+    button, .btn { padding:8px 12px; border-radius:6px; border:none; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
+    .btn-primary { background:#38bdf8; color:#0f172a; }
+    .btn-ok { background:#22c55e; color:#052e16; }
+    .btn-bad { background:#ef4444; color:#fff; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:12px; background:#334155; }
+    a { color:#38bdf8; }
+    .muted { color:#94a3b8; font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Real Estate 4-Agent Workflow (Orchestrator · SEO · Code · Support)</strong>
+    <span class="muted">Human approval required before publish or removal</span>
+  </header>
+  <div class="wrap">
+    <aside>
+      <div class="card">
+        <h3 style="margin-top:0;">Add New Property</h3>
+        <form method="post" action="/properties/add">
+          <input name="listing_code" placeholder="Listing Code (e.g. PROP-004)" required />
+          <input name="title" placeholder="Property Title" required />
+          <select name="deal_type"><option value="sale">Sale</option><option value="rent">Rent</option></select>
+          <input name="area" placeholder="Area (e.g. Gulshan)" required />
+          <input name="property_type" placeholder="Type (apartment, condo, house)" required />
+          <input name="bedrooms" type="number" min="0" value="3" required />
+          <input name="size_sqft" type="number" min="100" value="1800" required />
+          <input name="price" type="number" min="1" value="25000000" required />
+          <textarea name="description" rows="2" placeholder="Verified property description"></textarea>
+          <input name="legal_notes" placeholder="Legal notes (optional — leave blank if unknown)" />
+          <button class="btn-primary" type="submit" style="width:100%;">Run Orchestrator → SEO → Preview</button>
+        </form>
+      </div>
+    </aside>
+    <main>
+      <div class="card">
+        <h3 style="margin-top:0;">Pending Human Approvals ({{ pending_approvals|length }})</h3>
+        {% for a in pending_approvals %}
+          <div style="border-left:3px solid #f59e0b; padding-left:12px; margin-bottom:12px;">
+            <div><strong>{{ a.action_type.upper() }}</strong> · Branch: <code>{{ a.branch_name }}</code> · Checks passed: {{ a.checks_json.get('passed') }}</div>
+            <div class="muted">Preview: <a href="{{ a.preview_url }}" target="_blank">{{ a.preview_url }}</a></div>
+            <form method="post" action="/approvals/{{ a.id }}/decide" style="margin-top:8px; display:flex; gap:8px;">
+              <button class="btn-ok" type="submit" name="decision" value="approve">Approve</button>
+              <button class="btn-bad" type="submit" name="decision" value="reject">Reject</button>
+            </form>
+          </div>
+        {% else %}
+          <p class="muted">No pending approvals.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">All Listings ({{ properties|length }})</h3>
+        {% for p in properties %}
+          <div style="padding:10px; border-bottom:1px solid #334155; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>{{ p.listing_code }} — {{ p.title }}</strong> <span class="badge">{{ p.workflow_status }}</span>
+              <div class="muted">{{ p.area }} · {{ p.currency }} {{ "{:,.0f}".format(p.price) }} · {{ p.size_sqft }} sq ft · {{ p.availability_status }}</div>
+            </div>
+            <div>
+              {% if p.preview_url %}<a href="/preview/{{ p.slug }}" target="_blank">Preview</a>{% endif %}
+              {% if p.live_url %} · <a href="/listings/{{ p.slug }}" target="_blank">Live Page</a>{% endif %}
+            </div>
+          </div>
+        {% else %}
+          <p class="muted">No properties yet.</p>
+        {% endfor %}
+      </div>
+    </main>
+  </div>
+</body>
+</html>
